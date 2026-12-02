@@ -116,8 +116,15 @@ properties:
                       type: integer
                     channels:
                       type: integer
+                data:
+                  type: object
+                  properties:
+                    media_type:
+                      type: string
+                    grain_rate:
+                      type: string
           patternProperties:
-            "^(primary-feed|secondary-feed|.*-feed)$":
+            "^(.+-)?feed(-[a-z0-9]+)?$":
               type: "null"
 
       outputs:
@@ -151,8 +158,15 @@ properties:
                       type: integer
                     channels:
                       type: integer
+                data:
+                  type: object
+                  properties:
+                    media_type:
+                      type: string
+                    grain_rate:
+                      type: string
           patternProperties:
-            "^(processed-output|.*-output)$":
+            "^(.+-)?output(-[a-z0-9]+)?$":
               type: "null"
       args:
         type: array

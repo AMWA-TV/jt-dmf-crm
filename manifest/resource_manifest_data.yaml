@@ -13,7 +13,7 @@ spec:
 
   # Media input specifications
   inputs:
-    - ancillary:
+    - ancillary-feed:
       format:
         data:
           media_type: video/smpte291
@@ -21,7 +21,7 @@ spec:
 
   # Media output specifications
   outputs:
-    - ancillary:
+    - ancillary-output:
       format:
         data:
           media_type: video/smpte291

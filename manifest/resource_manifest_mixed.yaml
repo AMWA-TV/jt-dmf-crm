@@ -25,7 +25,7 @@ spec:
         audio:
           media_type: audio/float32
           sample_rate: 48000
-          channel_count: 2
+          channels: 2
 
     - secondary-feed:
       format:
@@ -48,14 +48,17 @@ spec:
         audio:
           media_type: audio/float32
           sample_rate: 48000
-          channel_count: 1
+          channels: 1
 
   # Resource requirements for the media function
   requirements:
-    compute:
+    cpu:
       cpu: "2000m" # Millicores (m): A fractional part of a core. 1 CPU is equal to 1000m. 500m: Half a core (0.5 CPU).100m: One-tenth of a core (0.1 CPU).
-      cpu_class: "performance" # driver-defined tier (e.g., latency|balanced|performance)
-      memory: "4Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
+      x-cpu-class: "performance" # driver-defined tier (e.g., latency|balanced|performance)
+
+    memory:
+      - type: ram
+        size: "4Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
 
     # host platform capabilities (inventory/hints for driver-side placement logic)
     host_capabilities:
