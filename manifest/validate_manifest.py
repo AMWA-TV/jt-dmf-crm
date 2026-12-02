@@ -15,6 +15,7 @@ Requirements:
 
 import sys
 import argparse
+import copy
 from pathlib import Path
 import yaml
 from jsonschema import validate, ValidationError, Draft7Validator
@@ -38,6 +39,37 @@ def load_yaml_file(file_path: Path) -> Dict[Any, Any]:
 def load_schema(schema_path: Path) -> Dict[Any, Any]:
     """Load the JSON/YAML schema."""
     return load_yaml_file(schema_path)
+
+
+EXTENSION_PATTERN = "^x-"
+
+
+def make_strict(schema: Dict[Any, Any]) -> Dict[Any, Any]:
+    """
+    Derive a strict lint profile from the contract schema.
+
+    Every object with declared properties rejects unknown keys, except keys
+    starting with "x-" (the extension namespace). Objects without declared
+    properties, such as the entries of spec.args, stay open.
+    """
+    strict = copy.deepcopy(schema)
+
+    def walk(node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        if node.get("type") == "object" and "properties" in node:
+            node["additionalProperties"] = False
+            node.setdefault("patternProperties", {}).setdefault(EXTENSION_PATTERN, {})
+        for key in ("properties", "patternProperties", "definitions"):
+            for child in node.get(key, {}).values():
+                walk(child)
+        walk(node.get("items"))
+        for key in ("oneOf", "anyOf", "allOf"):
+            for child in node.get(key, []):
+                walk(child)
+
+    walk(strict)
+    return strict
 
 
 def validate_manifest(manifest_data: Dict[Any, Any], schema: Dict[Any, Any]) -> bool:
@@ -114,6 +146,7 @@ Examples:
   %(prog)s manifest/resource_manifest_video.yaml
   %(prog)s manifest/resource_manifest_audio.yaml --schema custom_schema.yaml
   %(prog)s manifest/resource_manifest_data.yaml --verbose
+  %(prog)s manifest/resource_manifest_mixed.yaml --strict
         """
     )
 
@@ -128,6 +161,13 @@ Examples:
         type=Path,
         default=None,
         help='Path to the schema file (default: schema/resource_manifest_schema.yaml in the same directory as manifest)'
+    )
+
+    parser.add_argument(
+        '--strict',
+        action='store_true',
+        help='Also reject unknown keys, other than extensions prefixed with "x-" '
+             '(default: lenient, unknown keys are accepted)'
     )
 
     parser.add_argument(
@@ -157,7 +197,11 @@ Examples:
 
     print(f"Loading schema: {schema_path}")
     schema = load_schema(schema_path)
-
+    if args.strict:
+        schema = make_strict(schema)
+        print("Profile: strict (unknown keys rejected; x- extensions allowed)")
+    else:
+        print("Profile: lenient (default)")
     print("\nValidating manifest...\n")
 
     # Validate

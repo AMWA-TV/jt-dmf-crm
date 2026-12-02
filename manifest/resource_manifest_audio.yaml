@@ -52,9 +52,9 @@ spec:
       - type: ram
         size: "4Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
         throughput:
-          read: "400MBi"
-          write: "400MBi"
-          total: "800MBi" # Total memory bandwidth required (if applicable)
+          read: "400Mi/s"
+          write: "400Mi/s"
+          total: "800Mi/s" # Total memory bandwidth required (if applicable)
 
     # host platform capabilities
     host_capabilities:

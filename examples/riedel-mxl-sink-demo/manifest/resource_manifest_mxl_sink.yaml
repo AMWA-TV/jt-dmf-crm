@@ -57,12 +57,11 @@ spec:
       - type: ram
         size: "2Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
         throughput:
-          read: "1500MBi"
-          write: "1500MBi"
-          total: "3Gi" # Total memory bandwidth required (if applicable)
+          read: "1500Mi/s"
+          write: "1500Mi/s"
+          total: "3000Mi/s" # Total memory bandwidth required (if applicable)
 
-  # host platform capabilities (inventory/hints for driver-side placement logic)
-  reference_platform:
+    # host platform capabilities (inventory/hints for driver-side placement logic)
     host_capabilities:
       cpu:
         numa_nodes: 2

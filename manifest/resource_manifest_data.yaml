@@ -42,12 +42,11 @@ spec:
       - type: ram
         size: "4Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
         throughput:
-          read: "200MBi"
-          write: "200MBi"
-          total: "400MBi" # Total memory bandwidth required (if applicable)
+          read: "200Mi/s"
+          write: "200Mi/s"
+          total: "400Mi/s" # Total memory bandwidth required (if applicable)
 
-  # host platform capabilities
-  reference_platform:
+    # host platform capabilities
     host_capabilities:
       cpu:
         numa_nodes: 2
