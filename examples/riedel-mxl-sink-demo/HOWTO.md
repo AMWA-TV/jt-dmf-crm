@@ -13,6 +13,15 @@ The workflow demonstrated in this directory is:
 
 In short, the goal is to show how benchmark and profiling data can be turned into a YAML resource manifest and then consumed by a Kubernetes deployment for placement and resource allocation.
 
+The example driver represents memory throughput as a Kubernetes quantity with
+an implicit per-second unit. The sink manifest's `3000Mi/s` total is therefore
+requested as `3000Mi` in the DRA claim, not `3Gi`.
+
+The deployment requests `600m` CPU and permits a burst up to two CPUs. On the
+tested Linux host, a one-CPU limit caused the multiview sink to accumulate
+memory and be OOM-killed. Profile and adjust these example values for the
+target host and workload.
+
 This document describes how to build the MXL container image, prepare the benchmarking environment, deploy the demo on a kind cluster with the memory-throughput DRA driver, and profile the running application.
 
 
@@ -64,14 +73,18 @@ cd mlc/Linux
 
 ## 2. Build the MXL Container Image
 
-Clone the repository and build the demo image:
+From a directory used for this demo (referred to below as `<DEMO_DIR>`), clone
+the CRM repository and a separate MXL checkout. The demo needs the multiview
+sink on MXL main, which is not present in the CRM repository's pinned MXL
+submodule. Pin the separate checkout so the image and flow configurations use
+the same revision:
 
 ```bash
 git clone --recursive https://github.com/AMWA-TV/jt-dmf-crm.git
-cd jt-dmf-crm
-## Ensure to checkout the right branch here for the demo.
-cd lib/mxl
-docker build --network=host -t mxldemo:v1 -f examples/Dockerfile .
+git clone https://github.com/dmf-mxl/mxl.git mxl-multiview
+git -C mxl-multiview checkout --detach ce5ac2bffa5d4cc14e1202d5a1ccca3b68f67ca3
+cd jt-dmf-crm/examples/riedel-mxl-sink-demo
+./build_container.sh
 ```
 
 ## 3. Prepare the kind Cluster and DRA Driver
@@ -113,8 +126,8 @@ helm upgrade -i \
 ### 4.1 Copy the Flow Configuration to the Worker Node
 
 ```bash
-cd <DEMO_DIR>/jt-dmf-crm
-docker cp lib/mxl/lib/tests/data dra-memory-driver-cluster-worker:/root
+cd <DEMO_DIR>
+docker cp mxl-multiview/lib/tests/data dra-memory-driver-cluster-worker:/root
 ```
 
 ### 4.2 Load the Container Image into the Worker Node
@@ -140,6 +153,10 @@ cd <DEMO_DIR>/jt-dmf-crm/examples/riedel-mxl-sink-demo/kubernetes/
 kubectl apply --filename=kubernetes_mxl_player.yaml
 kubectl apply --filename=kubernetes_mxl_sink.yaml
 ```
+
+The sink uses GStreamer's `autovideosink` for display. A running pod alone
+does not confirm that video is visible; configure a suitable display for the
+environment when visual output is needed.
 
 Delete the demo:
 

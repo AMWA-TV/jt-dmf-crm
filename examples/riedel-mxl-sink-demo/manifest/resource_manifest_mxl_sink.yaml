@@ -80,10 +80,10 @@ spec:
           generation: DDR5
           size: 128Gi
           throughput:
-            total: 122Gi
+            total: 122Gi/s
         - node: 1
           type: ram
           generation: DDR5
           size: 128Gi
           throughput:
-            total: 121Gi
+            total: 121Gi/s

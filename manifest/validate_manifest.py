@@ -18,7 +18,7 @@ import argparse
 import copy
 from pathlib import Path
 import yaml
-from jsonschema import validate, ValidationError, Draft7Validator
+from jsonschema import ValidationError, Draft7Validator, validators
 from typing import Dict, Any
 
 
@@ -42,6 +42,23 @@ def load_schema(schema_path: Path) -> Dict[Any, Any]:
 
 
 EXTENSION_PATTERN = "^x-"
+
+
+def validate_numeric_range_order(validator: Any, enabled: bool, instance: Any, schema: Any):
+    """Compare numeric range endpoints without interpreting string units."""
+    if not enabled or not isinstance(instance, dict):
+        return
+    minimum = instance.get("min")
+    maximum = instance.get("max")
+    if (validator.is_type(minimum, "number")
+            and validator.is_type(maximum, "number")
+            and minimum > maximum):
+        yield ValidationError("min must not exceed max", path=["max"])
+
+
+ManifestValidator = validators.extend(
+    Draft7Validator, {"x-numeric-range-order": validate_numeric_range_order}
+)
 
 
 def make_strict(schema: Dict[Any, Any]) -> Dict[Any, Any]:
@@ -81,7 +98,7 @@ def validate_manifest(manifest_data: Dict[Any, Any], schema: Dict[Any, Any]) -> 
     """
     try:
         # Create a validator instance for better error reporting
-        validator = Draft7Validator(schema)
+        validator = ManifestValidator(schema)
 
         # Check if the manifest is valid
         errors = list(validator.iter_errors(manifest_data))

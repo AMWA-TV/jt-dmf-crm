@@ -111,27 +111,24 @@ spec:
       memory:
         - type: ram
           generation: DDR4
-          media_workload:
-            size: 16GB
-            throughput:
-              read: 40GB/s
-              write: 35GB/s
+          size: 16GB
+          throughput:
+            read: 40GB/s
+            write: 35GB/s
 
         - type: cache
           level: L3
-          media_workload:
-            size: 128MB
-            throughput:
-              read: 200GB/s
-              write: 150GB/s
+          size: 128MB
+          throughput:
+            read: 200GB/s
+            write: 150GB/s
 
       storage:
         - name: nvme_0
           type: nvme # or nvme, ssd, hdd, spinning_disk, etc.
-          media_workload:
-            size: 4MB
-            throughput:
-              read: 2000MB/s
-              write: 1800MB/s
-            latency: 100us # average access latency
-            iops: 100000 # input/output operations per second
+          size: 4MB
+          throughput:
+            read: 2000MB/s
+            write: 1800MB/s
+          latency: 100us # average access latency
+          iops: 100000 # input/output operations per second

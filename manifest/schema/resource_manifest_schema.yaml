@@ -10,36 +10,19 @@ required:
 definitions:
   data_rate:
     type: string
-    pattern: "^[0-9]+(\\.[0-9]+)?(Mi|Gi|Ti)/s$"
-    description: Data rate in Kubernetes-like binary units per second (e.g. 2000Mi/s)
+    description: Data rate with units, for example 2000Mi/s or 40GB/s
   value_or_range:
     description: A single value, or a {min, max} range of acceptable values
     oneOf:
       - type: string
       - type: number
       - type: object
+        x-numeric-range-order: true
         properties:
           min:
             type: [string, number]
           max:
             type: [string, number]
-  media_workload:
-    type: object
-    description: Portion of the resource used by the media workload
-    properties:
-      size:
-        type: string
-      throughput:
-        type: object
-        properties:
-          read:
-            type: string
-          write:
-            type: string
-      latency:
-        type: string
-      iops:
-        type: integer
 properties:
   apiVersion:
     type: string
@@ -205,7 +188,7 @@ properties:
                   description: Memory size in Kubernetes like format
                 throughput:
                   type: object
-                  description: Memory bandwidth required, in binary units per second (e.g. 2000Mi/s)
+                  description: Memory bandwidth required, for example 2000Mi/s
                   properties:
                     read:
                       $ref: "#/definitions/data_rate"
@@ -291,11 +274,13 @@ properties:
                       type: string
                     size:
                       type: string
-                    media_workload:
-                      $ref: "#/definitions/media_workload"
                     throughput:
                       type: object
                       properties:
+                        read:
+                          type: string
+                        write:
+                          type: string
                         total:
                           type: string
 
@@ -309,8 +294,8 @@ properties:
                     type:
                       type: string
                       enum: [nvme, ssd, hdd]
-                    media_workload:
-                      $ref: "#/definitions/media_workload"
+                    size:
+                      type: string
                     throughput:
                       type: object
                       properties:
@@ -318,3 +303,7 @@ properties:
                           type: string
                         write:
                           type: string
+                    latency:
+                      type: string
+                    iops:
+                      type: integer

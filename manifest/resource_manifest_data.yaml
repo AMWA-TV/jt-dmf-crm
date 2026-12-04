@@ -83,17 +83,17 @@ spec:
           generation: DDR5
           size: 128Gi
           throughput:
-            total: 125Gi
+            total: 125Gi/s
         - node: 1
           type: ram
           generation: DDR5
           size: 128Gi
           throughput:
-            total: 125Gi
+            total: 125Gi/s
 
       storage:
         - name: nvme_0
           type: nvme # or nvme, ssd, hdd, spinning_disk, etc.
           throughput:
-            read: 2000M
-            write: 1800M
+            read: 2000MB/s
+            write: 1800MB/s
