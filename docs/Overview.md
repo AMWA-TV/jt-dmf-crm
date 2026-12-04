@@ -89,6 +89,24 @@ This repository contains:
 
 The CRM manifest does not prescribe how an orchestration platform must be implemented. Instead, it provides a common resource description that different orchestration systems can interpret and map to their own infrastructure and deployment models.
 
+### Manifest validation
+
+The manifest validator accepts unknown fields by default. Its optional
+`--strict` profile rejects unknown fields in objects with declared properties,
+except extension keys starting with `x-`. Objects without declared properties,
+such as entries in `spec.args`, remain open. For example:
+
+```bash
+python3 manifest/validate_manifest.py manifest/resource_manifest_video.yaml --strict
+```
+
+The strict profile is a linting aid for this draft, not a change to the
+permissive base schema. The bundled validator also checks that numeric range
+endpoints satisfy `min <= max` in both profiles. String endpoints are not
+compared, and generic Draft-07 validators do not enforce this extra check.
+Throughput examples include units such as `Mi/s` and `GB/s`; the schema does
+not mandate one unit convention.
+
 ## Repository Layout
 
 - docs/: Documentation and supporting background material.
@@ -114,6 +132,9 @@ Media Functions are developed by many vendors, who leverage different deployment
     - Multiple Media Function instances per pod, where a logical Media Function instance is an independently configured session/channel/task, with some upper bounds on the number supported by each deployed pod `[N..1]`
 - Media Function kind-specific shared context and services (for example, asset storage)
 - Media Function kind-specific cluster-wide configuration and services (for example, site license server)
+
+License-server requirements and configuration are outside the current CRM
+manifest scope.
 
 ---
 

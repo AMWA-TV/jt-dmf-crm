@@ -7,6 +7,22 @@ required:
   - kind
   - metadata
   - spec
+definitions:
+  data_rate:
+    type: string
+    description: Data rate with units, for example 2000Mi/s or 40GB/s
+  value_or_range:
+    description: A single value, or a {min, max} range of acceptable values
+    oneOf:
+      - type: string
+      - type: number
+      - type: object
+        x-numeric-range-order: true
+        properties:
+          min:
+            type: [string, number]
+          max:
+            type: [string, number]
 properties:
   apiVersion:
     type: string
@@ -83,13 +99,20 @@ properties:
                       type: integer
                     channels:
                       type: integer
+                data:
+                  type: object
+                  properties:
+                    media_type:
+                      type: string
+                    grain_rate:
+                      type: string
           patternProperties:
-            "^(primary-feed|secondary-feed|.*-feed)$":
+            "^(.+-)?feed(-[a-z0-9]+)?$":
               type: "null"
 
       outputs:
         type: array
-        description: Media input specifications
+        description: Media output specifications
         items:
           type: object
           properties:
@@ -118,8 +141,15 @@ properties:
                       type: integer
                     channels:
                       type: integer
+                data:
+                  type: object
+                  properties:
+                    media_type:
+                      type: string
+                    grain_rate:
+                      type: string
           patternProperties:
-            "^(processed-output|.*-output)$":
+            "^(.+-)?output(-[a-z0-9]+)?$":
               type: "null"
       args:
         type: array
@@ -158,13 +188,14 @@ properties:
                   description: Memory size in Kubernetes like format
                 throughput:
                   type: object
+                  description: Memory bandwidth required, for example 2000Mi/s
                   properties:
                     read:
-                      type: string
+                      $ref: "#/definitions/data_rate"
                     write:
-                      type: string
+                      $ref: "#/definitions/data_rate"
                     total:
-                      type: string
+                      $ref: "#/definitions/data_rate"
 
           host_capabilities:
             type: object
@@ -199,9 +230,9 @@ properties:
                       type: object
                       properties:
                         input:
-                          type: string
+                          $ref: "#/definitions/value_or_range"
                         output:
-                          type: string
+                          $ref: "#/definitions/value_or_range"
                     features:
                       type: array
                       items:
@@ -217,9 +248,9 @@ properties:
                     generation:
                       type: string
                     memory:
-                      type: string
+                      $ref: "#/definitions/value_or_range"
                     compute_units:
-                      type: string
+                      $ref: "#/definitions/value_or_range"
                     capabilities:
                       type: array
                       items:
@@ -235,7 +266,10 @@ properties:
                       minimum: 0
                     type:
                       type: string
-                      enum: [ram, hbm, pmem]
+                      enum: [ram, hbm, pmem, cache]
+                    level:
+                      type: string
+                      description: Cache level (e.g., L3); applies to type cache
                     generation:
                       type: string
                     size:
@@ -243,6 +277,10 @@ properties:
                     throughput:
                       type: object
                       properties:
+                        read:
+                          type: string
+                        write:
+                          type: string
                         total:
                           type: string
 
@@ -256,6 +294,8 @@ properties:
                     type:
                       type: string
                       enum: [nvme, ssd, hdd]
+                    size:
+                      type: string
                     throughput:
                       type: object
                       properties:
@@ -263,3 +303,7 @@ properties:
                           type: string
                         write:
                           type: string
+                    latency:
+                      type: string
+                    iops:
+                      type: integer

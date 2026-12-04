@@ -25,7 +25,7 @@ spec:
         audio:
           media_type: audio/float32
           sample_rate: 48000
-          channel_count: 2
+          channels: 2
 
     - secondary-feed:
       format:
@@ -48,17 +48,19 @@ spec:
         audio:
           media_type: audio/float32
           sample_rate: 48000
-          channel_count: 1
+          channels: 1
 
   # Resource requirements for the media function
   requirements:
-    compute:
+    cpu:
       cpu: "2000m" # Millicores (m): A fractional part of a core. 1 CPU is equal to 1000m. 500m: Half a core (0.5 CPU).100m: One-tenth of a core (0.1 CPU).
-      cpu_class: "performance" # driver-defined tier (e.g., latency|balanced|performance)
-      memory: "4Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
+      x-cpu-class: "performance" # driver-defined tier (e.g., latency|balanced|performance)
 
-  # NEW: host platform capabilities (inventory/hints for driver-side placement logic)
-  reference_platform:
+    memory:
+      - type: ram
+        size: "4Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
+
+    # host platform capabilities (inventory/hints for driver-side placement logic)
     host_capabilities:
       cpu:
         generation: "Skylake" # CPU microarchitecture generation (e.g., Skylake, Ice Lake, etc.)
@@ -109,27 +111,24 @@ spec:
       memory:
         - type: ram
           generation: DDR4
-          media_workload:
-            size: 16GB
-            throughput:
-              read: 40GB/s
-              write: 35GB/s
+          size: 16GB
+          throughput:
+            read: 40GB/s
+            write: 35GB/s
 
         - type: cache
           level: L3
-          media_workload:
-            size: 128MB
-            throughput:
-              read: 200GB/s
-              write: 150GB/s
+          size: 128MB
+          throughput:
+            read: 200GB/s
+            write: 150GB/s
 
       storage:
         - name: nvme_0
           type: nvme # or nvme, ssd, hdd, spinning_disk, etc.
-          media_workload:
-            size: 4MB
-            throughput:
-              read: 2000MB/s
-              write: 1800MB/s
-            latency: 100us # average access latency
-            iops: 100000 # input/output operations per second
+          size: 4MB
+          throughput:
+            read: 2000MB/s
+            write: 1800MB/s
+          latency: 100us # average access latency
+          iops: 100000 # input/output operations per second

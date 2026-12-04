@@ -18,14 +18,14 @@ spec:
         audio:
           media_type: audio/float32
           sample_rate: 48000
-          channel_count: 2
+          channels: 2
 
     - secondary-feed:
       format:
         audio:
           media_type: audio/float32
           sample_rate: 48000
-          channel_count: 2
+          channels: 2
 
   # Media output specifications
   outputs:
@@ -34,7 +34,7 @@ spec:
         audio:
           media_type: audio/float32
           sample_rate: 48000
-          channel_count: 2
+          channels: 2
 
   args: # All arguments that are relevant for the media function, and can be used for resources utilization should be included here.
     - media_type: "float32"
@@ -52,9 +52,9 @@ spec:
       - type: ram
         size: "4Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
         throughput:
-          read: "400MBi"
-          write: "400MBi"
-          total: "800MBi" # Total memory bandwidth required (if applicable)
+          read: "400Mi/s"
+          write: "400Mi/s"
+          total: "800Mi/s" # Total memory bandwidth required (if applicable)
 
     # host platform capabilities
     host_capabilities:
@@ -93,17 +93,17 @@ spec:
           generation: DDR5
           size: 128Gi
           throughput:
-            total: 125Gi
+            total: 125Gi/s
         - node: 1
           type: ram
           generation: DDR5
           size: 128Gi
           throughput:
-            total: 125Gi
+            total: 125Gi/s
 
       storage:
         - name: nvme_0
           type: nvme # or nvme, ssd, hdd, spinning_disk, etc.
           throughput:
-            read: 2000M
-            write: 1800M
+            read: 2000MB/s
+            write: 1800MB/s

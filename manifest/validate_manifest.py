@@ -15,9 +15,10 @@ Requirements:
 
 import sys
 import argparse
+import copy
 from pathlib import Path
 import yaml
-from jsonschema import validate, ValidationError, Draft7Validator
+from jsonschema import ValidationError, Draft7Validator, validators
 from typing import Dict, Any
 
 
@@ -40,6 +41,54 @@ def load_schema(schema_path: Path) -> Dict[Any, Any]:
     return load_yaml_file(schema_path)
 
 
+EXTENSION_PATTERN = "^x-"
+
+
+def validate_numeric_range_order(validator: Any, enabled: bool, instance: Any, schema: Any):
+    """Compare numeric range endpoints without interpreting string units."""
+    if not enabled or not isinstance(instance, dict):
+        return
+    minimum = instance.get("min")
+    maximum = instance.get("max")
+    if (validator.is_type(minimum, "number")
+            and validator.is_type(maximum, "number")
+            and minimum > maximum):
+        yield ValidationError("min must not exceed max", path=["max"])
+
+
+ManifestValidator = validators.extend(
+    Draft7Validator, {"x-numeric-range-order": validate_numeric_range_order}
+)
+
+
+def make_strict(schema: Dict[Any, Any]) -> Dict[Any, Any]:
+    """
+    Derive a strict lint profile from the contract schema.
+
+    Every object with declared properties rejects unknown keys, except keys
+    starting with "x-" (the extension namespace). Objects without declared
+    properties, such as the entries of spec.args, stay open.
+    """
+    strict = copy.deepcopy(schema)
+
+    def walk(node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        if node.get("type") == "object" and "properties" in node:
+            node["additionalProperties"] = False
+            node.setdefault("patternProperties", {}).setdefault(EXTENSION_PATTERN, {})
+        for key in ("properties", "patternProperties", "definitions"):
+            for child in node.get(key, {}).values():
+                walk(child)
+        walk(node.get("items"))
+        for key in ("oneOf", "anyOf", "allOf"):
+            for child in node.get(key, []):
+                walk(child)
+
+    walk(strict)
+    return strict
+
+
 def validate_manifest(manifest_data: Dict[Any, Any], schema: Dict[Any, Any]) -> bool:
     """
     Validate the manifest data against the schema.
@@ -49,7 +98,7 @@ def validate_manifest(manifest_data: Dict[Any, Any], schema: Dict[Any, Any]) -> 
     """
     try:
         # Create a validator instance for better error reporting
-        validator = Draft7Validator(schema)
+        validator = ManifestValidator(schema)
 
         # Check if the manifest is valid
         errors = list(validator.iter_errors(manifest_data))
@@ -114,6 +163,7 @@ Examples:
   %(prog)s manifest/resource_manifest_video.yaml
   %(prog)s manifest/resource_manifest_audio.yaml --schema custom_schema.yaml
   %(prog)s manifest/resource_manifest_data.yaml --verbose
+  %(prog)s manifest/resource_manifest_mixed.yaml --strict
         """
     )
 
@@ -128,6 +178,13 @@ Examples:
         type=Path,
         default=None,
         help='Path to the schema file (default: schema/resource_manifest_schema.yaml in the same directory as manifest)'
+    )
+
+    parser.add_argument(
+        '--strict',
+        action='store_true',
+        help='Also reject unknown keys, other than extensions prefixed with "x-" '
+             '(default: lenient, unknown keys are accepted)'
     )
 
     parser.add_argument(
@@ -157,7 +214,11 @@ Examples:
 
     print(f"Loading schema: {schema_path}")
     schema = load_schema(schema_path)
-
+    if args.strict:
+        schema = make_strict(schema)
+        print("Profile: strict (unknown keys rejected; x- extensions allowed)")
+    else:
+        print("Profile: lenient (default)")
     print("\nValidating manifest...\n")
 
     # Validate

@@ -10,7 +10,7 @@ A small, practical deployment example based on the Riedel MXL sink workflow. Use
 
 ## MXL Kubernetes CRM reference
 
-[Media-Transport-Library](Media-Transport-Library/README.md)
+[Media-Transport-Library](https://github.com/OpenVisualCloud/Media-Transport-Library/blob/d62853fbb050f01d00eb2d4fb64cd3c1e6b81a98/README.md)
 
 A profiling and benchmarking workflow for an FFmpeg/MXL Media Function. It measures CPU usage, NUMA placement, memory bandwidth, cache behavior, stream density and noisy-neighbor effects, then uses those results to produce and validate a JT-DMF CRM manifest.
 

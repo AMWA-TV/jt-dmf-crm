@@ -54,9 +54,9 @@ spec:
       - type: ram
         size: "4Gi" # Requests and limits in units as expressed in Kubernetes (e.g., Mi, Gi)
         throughput:
-          read: "2000MBi"
-          write: "4000MBi"
-          total: "6Gi" # Total memory bandwidth required (if applicable)
+          read: "2000Mi/s"
+          write: "4000Mi/s"
+          total: "6000Mi/s" # Total memory bandwidth required (if applicable)
 
     # host platform capabilities
     host_capabilities:
@@ -95,17 +95,17 @@ spec:
           generation: DDR5
           size: 128Gi
           throughput:
-            total: 125Gi
+            total: 125Gi/s
         - node: 1
           type: ram
           generation: DDR5
           size: 128Gi
           throughput:
-            total: 125Gi
+            total: 125Gi/s
 
       storage:
         - name: nvme_0
           type: nvme # or nvme, ssd, hdd, spinning_disk, etc.
           throughput:
-            read: 2000M
-            write: 1800M
+            read: 2000MB/s
+            write: 1800MB/s

@@ -17,7 +17,7 @@ spec:
           deviceClassName: mem.example.com
           capacity:
             requests:
-              mem: "3Gi"
+              mem: "3000Mi"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -58,7 +58,7 @@ spec:
           runAsUser: 1000
       resources:
         limits:
-          cpu: "1"
+          cpu: "2"
           memory: "2Gi"
         requests:
           cpu: "600m"
